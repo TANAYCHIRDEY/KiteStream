@@ -1,0 +1,426 @@
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Trading Dashboard - Zerodha Kite Connect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        'glass': 'rgba(255, 255, 255, 0.05)',
+                        'glass-border': 'rgba(255, 255, 255, 0.1)',
+                        'glass-hover': 'rgba(255, 255, 255, 0.08)',
+                    },
+                    backdropBlur: {
+                        'xs': '2px',
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(255, 255, 255, 0.02)',
+                        'glass-inset': 'inset 0 1px 0 0 rgba(255, 255, 255, 0.1)',
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-hover:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-1px);
+        }
+        .trading-glow {
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+        .nav-active {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            border-left: 3px solid #ffffff;
+        }
+        .chart-container {
+            background: linear-gradient(135deg, #111111, #000000);
+        }
+        .premium-button {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .premium-button:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.08));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
+        }
+        .data-grid {
+            background: rgba(17, 17, 17, 0.8);
+            backdrop-filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="bg-black text-white font-inter overflow-hidden">
+    <!-- @COMPONENT: MainLayout -->
+    <div class="h-screen flex flex-col">
+        <!-- @COMPONENT: TopHeader -->
+        <header class="glass-effect border-b border-gray-800 px-6 py-4 flex items-center justify-between z-50">
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-gradient-to-br from-white to-gray-300 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-chart-line text-black text-sm"></i>
+                    </div>
+                    <h1 class="text-xl font-bold tracking-tight">Trading Dashboard</h1>
+                </div>
+                <div class="flex items-center space-x-3 ml-8">
+                    <div class="flex items-center space-x-2 px-3 py-2 glass-effect rounded-lg">
+                        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                        <span class="text-sm font-medium">Live</span>
+                    </div>
+                    <div class="text-sm text-gray-400">
+                        <span class="font-mono">₹2,45,680.50</span>
+                        <span class="text-green-400 ml-2">+2.34%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <button class="premium-button px-4 py-2 rounded-lg text-sm font-medium border border-gray-700">
+                    <i class="fas fa-bell mr-2"></i>
+                    Alerts
+                </button>
+                <button class="premium-button px-4 py-2 rounded-lg text-sm font-medium border border-gray-700">
+                    <i class="fas fa-cog mr-2"></i>
+                    Settings
+                </button>
+                <div class="flex items-center space-x-3 pl-4 border-l border-gray-700">
+                    <!-- User profile placeholder - simulating Google OAuth -->
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=40&h=40" 
+                         alt="User profile" class="w-10 h-10 rounded-full border-2 border-gray-600" />
+                    <div class="hidden md:block">
+                        <div class="text-sm font-medium" data-bind="user.name">John Trader</div>
+                        <div class="text-xs text-gray-400" data-bind="user.email">john@example.com</div>
+                    </div>
+                    <button class="text-gray-400 hover:text-white">
+                        <i class="fas fa-chevron-down text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: TopHeader -->
+
+        <div class="flex-1 flex overflow-hidden">
+            <!-- @COMPONENT: LeftSidebar -->
+            <aside class="w-64 glass-effect border-r border-gray-800 flex flex-col">
+                <nav class="flex-1 px-4 py-6 space-y-2">
+                    <div class="nav-active flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer">
+                        <i class="fas fa-tachometer-alt w-5"></i>
+                        <span>Dashboard</span>
+                    </div>
+                    <div class="flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer hover:bg-gray-800 transition-colors" data-route="/strategies">
+                        <i class="fas fa-robot w-5"></i>
+                        <span>Strategies</span>
+                    </div>
+                    <div class="flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer hover:bg-gray-800 transition-colors" data-route="/orders">
+                        <i class="fas fa-list-alt w-5"></i>
+                        <span>Orders</span>
+                    </div>
+                    <div class="flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer hover:bg-gray-800 transition-colors" data-route="/positions">
+                        <i class="fas fa-chart-pie w-5"></i>
+                        <span>Positions</span>
+                    </div>
+                    <div class="flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer hover:bg-gray-800 transition-colors" data-route="/analytics">
+                        <i class="fas fa-chart-bar w-5"></i>
+                        <span>Analytics</span>
+                    </div>
+                    <div class="flex items-center space-x-3 px-4 py-3 rounded-lg text-sm font-medium cursor-pointer hover:bg-gray-800 transition-colors" data-route="/logs">
+                        <i class="fas fa-terminal w-5"></i>
+                        <span>Logs</span>
+                    </div>
+                </nav>
+                
+                <div class="p-4 border-t border-gray-800">
+                    <div class="glass-effect rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm font-medium">Trading Bot</span>
+                            <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                        </div>
+                        <button class="premium-button w-full py-2 px-4 rounded-lg text-sm font-medium border border-gray-700 mb-2" data-event="click:toggleBot">
+                            <i class="fas fa-stop mr-2"></i>
+                            Stop Bot
+                        </button>
+                        <div class="text-xs text-gray-400">
+                            Running: 2h 34m
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            <!-- @END_COMPONENT: LeftSidebar -->
+
+            <!-- @COMPONENT: MainContent -->
+            <main class="flex-1 flex flex-col overflow-hidden">
+                <!-- @COMPONENT: DashboardPage -->
+                <div class="flex-1 flex overflow-hidden">
+                    <!-- Trading Chart Area -->
+                    <div class="flex-1 flex flex-col p-6">
+                        <!-- Chart Controls -->
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-4">
+                                <select class="glass-effect border border-gray-700 rounded-lg px-4 py-2 text-sm bg-black">
+                                    <option>NIFTY 50</option>
+                                    <option>BANKNIFTY</option>
+                                    <option>RELIANCE</option>
+                                    <option>TCS</option>
+                                </select>
+                                <div class="flex items-center space-x-2">
+                                    <button class="premium-button px-3 py-2 rounded border border-gray-700 text-xs">1M</button>
+                                    <button class="premium-button px-3 py-2 rounded border border-gray-700 text-xs">5M</button>
+                                    <button class="nav-active px-3 py-2 rounded text-xs">15M</button>
+                                    <button class="premium-button px-3 py-2 rounded border border-gray-700 text-xs">1H</button>
+                                    <button class="premium-button px-3 py-2 rounded border border-gray-700 text-xs">1D</button>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button class="premium-button px-4 py-2 rounded-lg text-sm border border-gray-700">
+                                    <i class="fas fa-expand-alt mr-2"></i>
+                                    Fullscreen
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- TradingView Chart Container -->
+                        <div class="flex-1 chart-container rounded-xl trading-glow relative">
+                            <!-- TradingView Widget Placeholder -->
+                            <div class="absolute inset-4 glass-effect rounded-lg flex items-center justify-center">
+                                <div class="text-center">
+                                    <i class="fas fa-chart-line text-4xl text-gray-600 mb-4"></i>
+                                    <p class="text-gray-400 text-lg">TradingView Chart Widget</p>
+                                    <p class="text-gray-500 text-sm mt-2">Real-time NIFTY 50 - ₹19,847.35 (+234.50)</p>
+                                    <!-- @FUNCTIONALITY: Integrate TradingView widget here with symbol="NSE:NIFTY" -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel - Stats & Controls -->
+                    <div class="w-80 p-6 border-l border-gray-800">
+                        <!-- Portfolio Summary -->
+                        <div class="glass-effect rounded-xl p-6 mb-6 trading-glow">
+                            <h3 class="text-lg font-semibold mb-4">Portfolio Summary</h3>
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">Total Value</span>
+                                    <span class="font-mono font-semibold" data-bind="portfolio.totalValue">₹2,45,680.50</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">Today's P&L</span>
+                                    <span class="font-mono font-semibold text-green-400" data-bind="portfolio.todayPnL">+₹5,240.80</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400">Total P&L</span>
+                                    <span class="font-mono font-semibold text-green-400" data-bind="portfolio.totalPnL">+₹18,450.25</span>
+                                </div>
+                                <div class="border-t border-gray-700 pt-4">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-400">Available Margin</span>
+                                        <span class="font-mono font-semibold" data-bind="portfolio.availableMargin">₹85,420.15</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="glass-effect rounded-xl p-6 mb-6">
+                            <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button class="premium-button p-3 rounded-lg text-sm font-medium border border-gray-700 text-center" data-event="click:quickBuy">
+                                    <i class="fas fa-arrow-up text-green-400 mb-1 block"></i>
+                                    Quick Buy
+                                </button>
+                                <button class="premium-button p-3 rounded-lg text-sm font-medium border border-gray-700 text-center" data-event="click:quickSell">
+                                    <i class="fas fa-arrow-down text-red-400 mb-1 block"></i>
+                                    Quick Sell
+                                </button>
+                                <button class="premium-button p-3 rounded-lg text-sm font-medium border border-gray-700 text-center" data-event="click:closeAll">
+                                    <i class="fas fa-times text-yellow-400 mb-1 block"></i>
+                                    Close All
+                                </button>
+                                <button class="premium-button p-3 rounded-lg text-sm font-medium border border-gray-700 text-center" data-event="click:squareOff">
+                                    <i class="fas fa-square text-gray-400 mb-1 block"></i>
+                                    Square Off
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Active Positions -->
+                        <div class="glass-effect rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Active Positions</h3>
+                            <div class="space-y-3">
+                                <!-- @MAP: positions.map(position => ( -->
+                                <div class="data-grid rounded-lg p-3 border border-gray-700">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <span class="font-semibold text-sm" data-bind="position.symbol">RELIANCE</span>
+                                            <span class="text-xs text-gray-400 ml-2" data-bind="position.quantity">+50</span>
+                                        </div>
+                                        <span class="text-xs text-green-400 font-mono" data-bind="position.pnl">+₹2,340</span>
+                                    </div>
+                                    <div class="flex justify-between text-xs text-gray-400">
+                                        <span data-bind="position.avgPrice">Avg: ₹2,456.80</span>
+                                        <span data-bind="position.ltp">LTP: ₹2,503.60</span>
+                                    </div>
+                                </div>
+                                <div class="data-grid rounded-lg p-3 border border-gray-700">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div>
+                                            <span class="font-semibold text-sm">TCS</span>
+                                            <span class="text-xs text-gray-400 ml-2">+25</span>
+                                        </div>
+                                        <span class="text-xs text-red-400 font-mono">-₹890</span>
+                                    </div>
+                                    <div class="flex justify-between text-xs text-gray-400">
+                                        <span>Avg: ₹3,678.20</span>
+                                        <span>LTP: ₹3,642.60</span>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                            <button class="w-full mt-4 text-center text-sm text-gray-400 hover:text-white transition-colors" data-route="/positions">
+                                View All Positions →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: DashboardPage -->
+
+                <!-- @COMPONENT: BottomPanel -->
+                <div class="h-64 border-t border-gray-800 glass-effect">
+                    <div class="flex items-center justify-between px-6 py-3 border-b border-gray-800">
+                        <div class="flex items-center space-x-6">
+                            <button class="text-sm font-medium text-white border-b-2 border-white pb-1">System Logs</button>
+                            <button class="text-sm font-medium text-gray-400 hover:text-white transition-colors" data-tab="orderbook">Order Book</button>
+                            <button class="text-sm font-medium text-gray-400 hover:text-white transition-colors" data-tab="market">Market Depth</button>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button class="premium-button px-3 py-1 rounded text-xs border border-gray-700">
+                                <i class="fas fa-download mr-1"></i>
+                                Export
+                            </button>
+                            <button class="premium-button px-3 py-1 rounded text-xs border border-gray-700">
+                                <i class="fas fa-trash mr-1"></i>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div class="p-4 h-full overflow-y-auto">
+                        <div class="font-mono text-xs space-y-1 text-gray-300">
+                            <!-- @STATE: logs:array = [] -->
+                            <div class="flex items-start space-x-3" data-mock="true">
+                                <span class="text-gray-500">12:34:56</span>
+                                <span class="text-green-400">[INFO]</span>
+                                <span>Trading bot initialized successfully</span>
+                            </div>
+                            <div class="flex items-start space-x-3" data-mock="true">
+                                <span class="text-gray-500">12:35:12</span>
+                                <span class="text-blue-400">[TRADE]</span>
+                                <span>Order placed: BUY RELIANCE QTY:50 @ ₹2,456.80</span>
+                            </div>
+                            <div class="flex items-start space-x-3" data-mock="true">
+                                <span class="text-gray-500">12:35:15</span>
+                                <span class="text-green-400">[SUCCESS]</span>
+                                <span>Order executed: ORDER_ID: 240115000123456</span>
+                            </div>
+                            <div class="flex items-start space-x-3" data-mock="true">
+                                <span class="text-gray-500">12:36:42</span>
+                                <span class="text-yellow-400">[WARNING]</span>
+                                <span>High volatility detected for BANKNIFTY</span>
+                            </div>
+                            <div class="flex items-start space-x-3" data-mock="true">
+                                <span class="text-gray-500">12:37:18</span>
+                                <span class="text-blue-400">[TRADE]</span>
+                                <span>Stop-loss triggered: SELL TCS QTY:25 @ ₹3,642.60</span>
+                            </div>
+                            <!-- @FUNCTIONALITY: Implement real-time log streaming here -->
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: BottomPanel -->
+            </main>
+            <!-- @END_COMPONENT: MainContent -->
+        </div>
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <script>
+        // TODO: Implement React Router for navigation
+        // TODO: Implement Google OAuth authentication flow
+        // TODO: Implement real-time data updates via WebSocket
+        // TODO: Integrate TradingView widget
+        // TODO: Implement trading bot controls and API integration
+        
+        (function() {
+            'use strict';
+            
+            // Navigation handling
+            const navItems = document.querySelectorAll('[data-route]');
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // TODO: Implement routing logic
+                    console.log('Navigate to:', this.dataset.route);
+                });
+            });
+
+            // Bot control simulation
+            const botToggle = document.querySelector('[data-event="click:toggleBot"]');
+            if (botToggle) {
+                botToggle.addEventListener('click', function() {
+                    // TODO: Implement bot start/stop logic
+                    console.log('Toggle bot state');
+                });
+            }
+
+            // Quick action buttons
+            const quickActions = document.querySelectorAll('[data-event^="click:quick"]');
+            quickActions.forEach(button => {
+                button.addEventListener('click', function() {
+                    // TODO: Implement quick trading actions
+                    console.log('Quick action:', this.dataset.event);
+                });
+            });
+
+            // Tab switching for bottom panel
+            const tabButtons = document.querySelectorAll('[data-tab]');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active state from all tabs
+                    tabButtons.forEach(tab => {
+                        tab.classList.remove('text-white', 'border-b-2', 'border-white');
+                        tab.classList.add('text-gray-400');
+                    });
+                    
+                    // Add active state to clicked tab
+                    this.classList.remove('text-gray-400');
+                    this.classList.add('text-white', 'border-b-2', 'border-white');
+                    
+                    // TODO: Switch panel content based on tab
+                    console.log('Switch to tab:', this.dataset.tab);
+                });
+            });
+
+            // Simulate real-time updates
+            setInterval(() => {
+                // TODO: Implement real-time data updates
+                // Update portfolio values, prices, positions, etc.
+            }, 5000);
+
+        })();
+    </script>
+</body>
+</html>

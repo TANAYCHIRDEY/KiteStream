@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zerodha Trading Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gray-850': '#1a1a1a',
+                        'gray-900': '#111111',
+                        'gray-950': '#0a0a0a'
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    },
+                    backdropBlur: {
+                        'xs': '2px'
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-black text-white font-inter overflow-hidden">
+    
+    <!-- Main Container -->
+    <div class="flex h-screen">
+        
+        <!-- @COMPONENT: Sidebar [navigation menu with active page highlighting] -->
+        <div class="w-64 bg-gray-950 border-r border-gray-800 flex flex-col">
+            <!-- Logo Section -->
+            <div class="p-6 border-b border-gray-800">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+                        <i class="fas fa-chart-line text-black text-sm"></i>
+                    </div>
+                    <div class="font-bold text-lg">TradingPro</div>
+                </div>
+            </div>
+            
+            <!-- Navigation Menu -->
+            <nav class="flex-1 p-4 space-y-2">
+                <!-- @MAP: navigationItems.map(item => ( -->
+                <a href="#" class="nav-item active flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-850 transition-all duration-200 group" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt text-gray-400 group-hover:text-white transition-colors"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+                
+                <a href="#" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-850 transition-all duration-200 group" data-page="strategies">
+                    <i class="fas fa-brain text-gray-400 group-hover:text-white transition-colors"></i>
+                    <span class="font-medium">Strategies</span>
+                </a>
+                
+                <a href="#" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-850 transition-all duration-200 group" data-page="orders">
+                    <i class="fas fa-list-alt text-gray-400 group-hover:text-white transition-colors"></i>
+                    <span class="font-medium">Orders</span>
+                </a>
+                
+                <a href="#" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-850 transition-all duration-200 group" data-page="positions">
+                    <i class="fas fa-briefcase text-gray-400 group-hover:text-white transition-colors"></i>
+                    <span class="font-medium">Positions</span>
+                </a>
+                
+                <a href="#" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-850 transition-all duration-200 group" data-page="analytics">
+                    <i class="fas fa-chart-bar text-gray-400 group-hover:text-white transition-colors"></i>
+                    <span class="font-medium">Analytics</span>
+                </a>
+                
+                <a href="#" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-850 transition-all duration-200 group" data-page="logs">
+                    <i class="fas fa-terminal text-gray-400 group-hover:text-white transition-colors"></i>
+                    <span class="font-medium">Logs</span>
+                </a>
+                
+                <a href="#" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-850 transition-all duration-200 group" data-page="settings">
+                    <i class="fas fa-cog text-gray-400 group-hover:text-white transition-colors"></i>
+                    <span class="font-medium">Settings</span>
+                </a>
+                <!-- @END_MAP )) -->
+            </nav>
+            
+            <!-- User Profile -->
+            <div class="p-4 border-t border-gray-800">
+                <div class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-850 transition-all duration-200 cursor-pointer">
+                    <div class="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-white text-sm"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-medium text-sm" data-bind="user.name">John Trader</div>
+                        <div class="text-xs text-gray-400" data-bind="user.email">john@example.com</div>
+                    </div>
+                    <i class="fas fa-chevron-up text-gray-400"></i>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+        
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col">
+            
+            <!-- @COMPONENT: Header [status indicators and user profile] -->
+            <header class="h-16 bg-gray-950 border-b border-gray-800 flex items-center justify-between px-6">
+                <div class="flex items-center space-x-6">
+                    <h1 class="text-xl font-semibold" id="page-title">Dashboard</h1>
+                    <div class="flex items-center space-x-4">
+                        <!-- Status Indicators -->
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="text-sm text-gray-400">Live</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                            <span class="text-sm text-gray-400">Connected</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Theme Toggle -->
+                    <button class="p-2 rounded-lg hover:bg-gray-800 transition-colors" data-event="click:toggleTheme">
+                        <i class="fas fa-moon text-gray-400"></i>
+                    </button>
+                    
+                    <!-- Notifications -->
+                    <button class="p-2 rounded-lg hover:bg-gray-800 transition-colors relative">
+                        <i class="fas fa-bell text-gray-400"></i>
+                        <div class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></div>
+                    </button>
+                    
+                    <!-- Account Balance -->
+                    <div class="text-right">
+                        <div class="text-sm font-medium" data-bind="account.balance">₹2,45,670</div>
+                        <div class="text-xs text-green-500" data-bind="account.pnl">+₹12,340 (5.3%)</div>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: Header -->
+            
+            <!-- Page Content Container -->
+            <div class="flex-1 flex">
+                
+                <!-- @COMPONENT: MainContent [dynamic page content based on navigation] -->
+                <main class="flex-1 overflow-auto">
+                    
+                    <!-- Dashboard Page Content -->
+                    <div id="dashboard-page" class="page-content p-6 space-y-6">
+                        
+                        <!-- Quick Stats Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="bg-gray-900 backdrop-blur-sm border border-gray-800 rounded-xl p-6 hover:bg-gray-850 transition-all duration-300">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm text-gray-400">Total P&L</p>
+                                        <p class="text-2xl font-bold text-green-500" data-bind="stats.totalPnL">+₹45,230</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-arrow-trend-up text-green-500"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-900 backdrop-blur-sm border border-gray-800 rounded-xl p-6 hover:bg-gray-850 transition-all duration-300">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm text-gray-400">Active Positions</p>
+                                        <p class="text-2xl font-bold" data-bind="stats.activePositions">12</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-briefcase text-blue-500"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-900 backdrop-blur-sm border border-gray-800 rounded-xl p-6 hover:bg-gray-850 transition-all duration-300">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm text-gray-400">Win Rate</p>
+                                        <p class="text-2xl font-bold" data-bind="stats.winRate">78.5%</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-target text-purple-500"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-900 backdrop-blur-sm border border-gray-800 rounded-xl p-6 hover:bg-gray-850 transition-all duration-300">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm text-gray-400">Today's Trades</p>
+                                        <p class="text-2xl font-bold" data-bind="stats.todayTrades">24</p>
+                                    </div>
+                                    <div class="w-12 h-12 bg-yellow-500/20 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-exchange-alt text-yellow-500"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Charts and Bot Control Section -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            
+                            <!-- TradingView Chart -->
+                            <div class="lg:col-span-2 bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold">Live Chart</h3>
+                                    <div class="flex space-x-2">
+                                        <button class="px-3 py-1 text-xs bg-gray-800 rounded hover:bg-gray-700 transition-colors">1M</button>
+                                        <button class="px-3 py-1 text-xs bg-blue-600 rounded hover:bg-blue-700 transition-colors">5M</button>
+                                        <button class="px-3 py-1 text-xs bg-gray-800 rounded hover:bg-gray-700 transition-colors">15M</button>
+                                        <button class="px-3 py-1 text-xs bg-gray-800 rounded hover:bg-gray-700 transition-colors">1H</button>
+                                    </div>
+                                </div>
+                                <!-- @FUNCTIONALITY: TradingView widget integration with real-time data -->
+                                <div class="h-96 bg-gray-950 rounded-lg border border-gray-800 flex items-center justify-center">
+                                    <div class="text-center">
+                                        <i class="fas fa-chart-line text-4xl text-gray-600 mb-4"></i>
+                                        <p class="text-gray-400">TradingView Chart Widget</p>
+                                        <p class="text-sm text-gray-500">Real-time NIFTY 50 data</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Bot Control Panel -->
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <h3 class="text-lg font-semibold mb-4">Trading Bot</h3>
+                                
+                                <!-- Bot Status -->
+                                <div class="mb-6">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm text-gray-400">Status</span>
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                                            <span class="text-sm font-medium text-green-500">Active</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm text-gray-400">Strategy</span>
+                                        <span class="text-sm font-medium" data-bind="bot.strategy">Momentum Alpha</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm text-gray-400">Runtime</span>
+                                        <span class="text-sm font-medium" data-bind="bot.runtime">2h 34m</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Control Buttons -->
+                                <div class="space-y-3">
+                                    <button class="w-full py-3 bg-red-600 hover:bg-red-700 rounded-lg font-medium transition-colors" data-event="click:stopBot">
+                                        <i class="fas fa-stop mr-2"></i>Stop Bot
+                                    </button>
+                                    <button class="w-full py-3 bg-yellow-600 hover:bg-yellow-700 rounded-lg font-medium transition-colors" data-event="click:pauseBot">
+                                        <i class="fas fa-pause mr-2"></i>Pause Bot
+                                    </button>
+                                    <button class="w-full py-3 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium transition-colors" data-event="click:configureBot">
+                                        <i class="fas fa-cog mr-2"></i>Configure
+                                    </button>
+                                </div>
+                                
+                                <!-- Recent Activity -->
+                                <div class="mt-6">
+                                    <h4 class="text-sm font-medium text-gray-400 mb-3">Recent Activity</h4>
+                                    <div class="space-y-2">
+                                        <!-- @MAP: recentActivity.map(activity => ( -->
+                                        <div class="text-xs p-2 bg-gray-800 rounded">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <span class="text-green-500">BUY RELIANCE</span>
+                                                <span class="text-gray-400">12:34</span>
+                                            </div>
+                                            <div class="text-gray-300">Qty: 10 @ ₹2,456.50</div>
+                                        </div>
+                                        <div class="text-xs p-2 bg-gray-800 rounded">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <span class="text-red-500">SELL TCS</span>
+                                                <span class="text-gray-400">12:31</span>
+                                            </div>
+                                            <div class="text-gray-300">Qty: 5 @ ₹3,245.75</div>
+                                        </div>
+                                        <!-- @END_MAP )) -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Actions and Market Overview -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            
+                            <!-- Quick Actions -->
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <button class="p-4 bg-green-600/20 border border-green-600/30 rounded-lg hover:bg-green-600/30 transition-all duration-200 group">
+                                        <i class="fas fa-plus text-green-500 text-xl mb-2 group-hover:scale-110 transition-transform"></i>
+                                        <div class="text-sm font-medium">Buy Order</div>
+                                    </button>
+                                    <button class="p-4 bg-red-600/20 border border-red-600/30 rounded-lg hover:bg-red-600/30 transition-all duration-200 group">
+                                        <i class="fas fa-minus text-red-500 text-xl mb-2 group-hover:scale-110 transition-transform"></i>
+                                        <div class="text-sm font-medium">Sell Order</div>
+                                    </button>
+                                    <button class="p-4 bg-blue-600/20 border border-blue-600/30 rounded-lg hover:bg-blue-600/30 transition-all duration-200 group">
+                                        <i class="fas fa-eye text-blue-500 text-xl mb-2 group-hover:scale-110 transition-transform"></i>
+                                        <div class="text-sm font-medium">Watchlist</div>
+                                    </button>
+                                    <button class="p-4 bg-purple-600/20 border border-purple-600/30 rounded-lg hover:bg-purple-600/30 transition-all duration-200 group">
+                                        <i class="fas fa-chart-line text-purple-500 text-xl mb-2 group-hover:scale-110 transition-transform"></i>
+                                        <div class="text-sm font-medium">Analysis</div>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Market Overview -->
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <h3 class="text-lg font-semibold mb-4">Market Overview</h3>
+                                <div class="space-y-4">
+                                    <!-- @MAP: marketIndices.map(index => ( -->
+                                    <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                                        <div>
+                                            <div class="font-medium">NIFTY 50</div>
+                                            <div class="text-sm text-gray-400">NSE</div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="font-medium" data-bind="index.price">19,674.25</div>
+                                            <div class="text-sm text-green-500" data-bind="index.change">+124.50 (0.64%)</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                                        <div>
+                                            <div class="font-medium">SENSEX</div>
+                                            <div class="text-sm text-gray-400">BSE</div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="font-medium" data-bind="index.price">66,285.90</div>
+                                            <div class="text-sm text-red-500" data-bind="index.change">-89.20 (-0.13%)</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                                        <div>
+                                            <div class="font-medium">BANK NIFTY</div>
+                                            <div class="text-sm text-gray-400">NSE</div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="font-medium" data-bind="index.price">45,123.75</div>
+                                            <div class="text-sm text-green-500" data-bind="index.change">+234.80 (0.52%)</div>
+                                        </div>
+                                    </div>
+                                    <!-- @END_MAP )) -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Strategies Page Content -->
+                    <div id="strategies-page" class="page-content hidden p-6 space-y-6">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-2xl font-bold">Trading Strategies</h2>
+                            <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors" data-event="click:createStrategy">
+                                <i class="fas fa-plus mr-2"></i>Create Strategy
+                            </button>
+                        </div>
+                        
+                        <!-- Strategy Library -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                            <!-- @MAP: strategies.map(strategy => ( -->
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 hover:bg-gray-850 transition-all duration-300">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold" data-bind="strategy.name">Momentum Alpha</h3>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                        <span class="text-xs text-green-500">Active</span>
+                                    </div>
+                                </div>
+                                <div class="space-y-3 mb-4">
+                                    <div class="flex justify-between">
+                                        <span class="text-sm text-gray-400">Win Rate</span>
+                                        <span class="text-sm font-medium" data-bind="strategy.winRate">78.5%</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-sm text-gray-400">Total P&L</span>
+                                        <span class="text-sm font-medium text-green-500" data-bind="strategy.pnl">+₹23,450</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-sm text-gray-400">Max Drawdown</span>
+                                        <span class="text-sm font-medium text-red-500" data-bind="strategy.drawdown">-2.3%</span>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="flex-1 py-2 bg-gray-700 hover:bg-gray-600 rounded font-medium transition-colors" data-event="click:editStrategy">Edit</button>
+                                    <button class="flex-1 py-2 bg-blue-600 hover:bg-blue-700 rounded font-medium transition-colors" data-event="click:backtest">Backtest</button>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                        
+                        <!-- Strategy Performance Chart -->
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Strategy Performance Comparison</h3>
+                            <div class="h-64 bg-gray-950 rounded-lg border border-gray-800 flex items-center justify-center">
+                                <div class="text-center">
+                                    <i class="fas fa-chart-area text-4xl text-gray-600 mb-4"></i>
+                                    <p class="text-gray-400">Performance Comparison Chart</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Orders Page Content -->
+                    <div id="orders-page" class="page-content hidden p-6 space-y-6">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-2xl font-bold">Order Management</h2>
+                            <div class="flex space-x-3">
+                                <select class="px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                    <option>All Orders</option>
+                                    <option>Pending</option>
+                                    <option>Executed</option>
+                                    <option>Cancelled</option>
+                                </select>
+                                <input type="date" class="px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                            </div>
+                        </div>
+                        
+                        <!-- Orders Table -->
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead class="bg-gray-800">
+                                        <tr>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Order ID</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Symbol</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Type</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Quantity</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Price</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Status</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Time</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-800">
+                                        <!-- @MAP: orders.map(order => ( -->
+                                        <tr class="hover:bg-gray-850 transition-colors">
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-mono" data-bind="order.id">#ORD001234</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium" data-bind="order.symbol">RELIANCE</td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 py-1 text-xs bg-green-600/20 text-green-500 rounded" data-bind="order.type">BUY</span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm" data-bind="order.quantity">10</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm" data-bind="order.price">₹2,456.50</td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 py-1 text-xs bg-blue-600/20 text-blue-500 rounded" data-bind="order.status">Executed</span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400" data-bind="order.time">12:34:56</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                                <button class="text-blue-500 hover:text-blue-400 mr-3" data-event="click:viewOrder">View</button>
+                                                <button class="text-red-500 hover:text-red-400" data-event="click:cancelOrder">Cancel</button>
+                                            </td>
+                                        </tr>
+                                        <!-- @END_MAP )) -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Order Statistics -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-blue-500" data-bind="orderStats.total">156</div>
+                                    <div class="text-sm text-gray-400">Total Orders</div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-green-500" data-bind="orderStats.executed">142</div>
+                                    <div class="text-sm text-gray-400">Executed</div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-yellow-500" data-bind="orderStats.pending">8</div>
+                                    <div class="text-sm text-gray-400">Pending</div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-red-500" data-bind="orderStats.cancelled">6</div>
+                                    <div class="text-sm text-gray-400">Cancelled</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Positions Page Content -->
+                    <div id="positions-page" class="page-content hidden p-6 space-y-6">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-2xl font-bold">Active Positions</h2>
+                            <button class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg font-medium transition-colors" data-event="click:closeAllPositions">
+                                <i class="fas fa-times mr-2"></i>Close All Positions
+                            </button>
+                        </div>
+                        
+                        <!-- Portfolio Summary -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-green-500" data-bind="portfolio.totalPnL">+₹45,230</div>
+                                    <div class="text-sm text-gray-400">Total Unrealized P&L</div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold" data-bind="portfolio.totalValue">₹8,45,670</div>
+                                    <div class="text-sm text-gray-400">Total Position Value</div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold" data-bind="portfolio.activeCount">12</div>
+                                    <div class="text-sm text-gray-400">Active Positions</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Positions Table -->
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead class="bg-gray-800">
+                                        <tr>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Symbol</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Quantity</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Avg Price</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">LTP</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">P&L</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">% Change</th>
+                                            <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-800">
+                                        <!-- @MAP: positions.map(position => ( -->
+                                        <tr class="hover:bg-gray-850 transition-colors">
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium" data-bind="position.symbol">RELIANCE</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm" data-bind="position.quantity">50</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm" data-bind="position.avgPrice">₹2,445.60</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm" data-bind="position.ltp">₹2,456.50</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-green-500" data-bind="position.pnl">+₹545.00</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-green-500" data-bind="position.change">+0.45%</td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                                <button class="text-blue-500 hover:text-blue-400 mr-3" data-event="click:modifyPosition">Modify</button>
+                                                <button class="text-red-500 hover:text-red-400" data-event="click:closePosition">Close</button>
+                                            </td>
+                                        </tr>
+                                        <!-- @END_MAP )) -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Portfolio Allocation Chart -->
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Portfolio Allocation</h3>
+                            <div class="h-64 bg-gray-950 rounded-lg border border-gray-800 flex items-center justify-center">
+                                <div class="text-center">
+                                    <i class="fas fa-chart-pie text-4xl text-gray-600 mb-4"></i>
+                                    <p class="text-gray-400">Portfolio Allocation Chart</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Analytics Page Content -->
+                    <div id="analytics-page" class="page-content hidden p-6 space-y-6">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-2xl font-bold">Performance Analytics</h2>
+                            <div class="flex space-x-3">
+                                <select class="px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                    <option>Last 30 Days</option>
+                                    <option>Last 3 Months</option>
+                                    <option>Last 6 Months</option>
+                                    <option>Last Year</option>
+                                </select>
+                                <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors" data-event="click:exportReport">
+                                    <i class="fas fa-download mr-2"></i>Export Report
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Performance Metrics -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-green-500" data-bind="analytics.totalReturn">+24.5%</div>
+                                    <div class="text-sm text-gray-400">Total Return</div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold" data-bind="analytics.sharpeRatio">1.45</div>
+                                    <div class="text-sm text-gray-400">Sharpe Ratio</div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-red-500" data-bind="analytics.maxDrawdown">-5.2%</div>
+                                    <div class="text-sm text-gray-400">Max Drawdown</div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold" data-bind="analytics.winRate">78.5%</div>
+                                    <div class="text-sm text-gray-400">Win Rate</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Performance Charts -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <h3 class="text-lg font-semibold mb-4">Equity Curve</h3>
+                                <div class="h-64 bg-gray-950 rounded-lg border border-gray-800 flex items-center justify-center">
+                                    <div class="text-center">
+                                        <i class="fas fa-chart-line text-4xl text-gray-600 mb-4"></i>
+                                        <p class="text-gray-400">Equity Curve Chart</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <h3 class="text-lg font-semibold mb-4">Monthly Returns</h3>
+                                <div class="h-64 bg-gray-950 rounded-lg border border-gray-800 flex items-center justify-center">
+                                    <div class="text-center">
+                                        <i class="fas fa-chart-bar text-4xl text-gray-600 mb-4"></i>
+                                        <p class="text-gray-400">Monthly Returns Chart</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Risk Analysis -->
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                            <h3 class="text-lg font-semibold mb-4">Risk Analysis</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="text-center">
+                                    <div class="text-xl font-bold" data-bind="risk.var">₹12,450</div>
+                                    <div class="text-sm text-gray-400">Value at Risk (95%)</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-xl font-bold" data-bind="risk.beta">0.85</div>
+                                    <div class="text-sm text-gray-400">Beta</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-xl font-bold" data-bind="risk.volatility">18.2%</div>
+                                    <div class="text-sm text-gray-400">Volatility</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Logs Page Content -->
+                    <div id="logs-page" class="page-content hidden p-6 space-y-6">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-2xl font-bold">System Logs</h2>
+                            <div class="flex space-x-3">
+                                <select class="px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                                    <option>All Logs</option>
+                                    <option>Errors</option>
+                                    <option>Warnings</option>
+                                    <option>Info</option>
+                                </select>
+                                <button class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium transition-colors" data-event="click:clearLogs">
+                                    <i class="fas fa-trash mr-2"></i>Clear Logs
+                                </button>
+                                <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors" data-event="click:exportLogs">
+                                    <i class="fas fa-download mr-2"></i>Export
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Log Terminal -->
+                        <div class="bg-gray-950 border border-gray-800 rounded-xl p-4 h-96 overflow-y-auto font-mono text-sm">
+                            <div class="space-y-1">
+                                <!-- @MAP: logs.map(log => ( -->
+                                <div class="flex">
+                                    <span class="text-gray-500 w-20" data-bind="log.timestamp">12:34:56</span>
+                                    <span class="text-blue-500 w-16" data-bind="log.level">[INFO]</span>
+                                    <span class="text-gray-300" data-bind="log.message">Bot started successfully with Momentum Alpha strategy</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="text-gray-500 w-20">12:35:12</span>
+                                    <span class="text-green-500 w-16">[BUY]</span>
+                                    <span class="text-gray-300">Placed BUY order for RELIANCE: Qty=10, Price=₹2456.50</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="text-gray-500 w-20">12:35:13</span>
+                                    <span class="text-blue-500 w-16">[INFO]</span>
+                                    <span class="text-gray-300">Order ORD001234 executed successfully</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="text-gray-500 w-20">12:35:45</span>
+                                    <span class="text-yellow-500 w-16">[WARN]</span>
+                                    <span class="text-gray-300">Market volatility increased above threshold (2.5%)</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="text-gray-500 w-20">12:36:01</span>
+                                    <span class="text-red-500 w-16">[SELL]</span>
+                                    <span class="text-gray-300">Placed SELL order for TCS: Qty=5, Price=₹3245.75</span>
+                                </div>
+                                <!-- @END_MAP )) -->
+                                <div class="flex">
+                                    <span class="text-gray-500 w-20">12:36:02</span>
+                                    <span class="text-white w-16">█</span>
+                                    <span class="text-gray-300"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Log Statistics -->
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-red-500" data-bind="logStats.errors">3</div>
+                                    <div class="text-sm text-gray-400">Errors</div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-yellow-500" data-bind="logStats.warnings">12</div>
+                                    <div class="text-sm text-gray-400">Warnings</div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-blue-500" data-bind="logStats.info">145</div>
+                                    <div class="text-sm text-gray-400">Info</div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-green-500" data-bind="logStats.trades">87</div>
+                                    <div class="text-sm text-gray-400">Trades</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Settings Page Content -->
+                    <div id="settings-page" class="page-content hidden p-6 space-y-6">
+                        <h2 class="text-2xl font-bold">Settings</h2>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            
+                            <!-- API Configuration -->
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <h3 class="text-lg font-semibold mb-4">API Configuration</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Zerodha API Key</label>
+                                        <input type="password" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" placeholder="Enter API Key">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">API Secret</label>
+                                        <input type="password" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" placeholder="Enter API Secret">
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm">API Status</span>
+                                        <div class="flex items-center space-x-2">
+                                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                                            <span class="text-sm text-green-500">Connected</span>
+                                        </div>
+                                    </div>
+                                    <button class="w-full py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors" data-event="click:testConnection">
+                                        Test Connection
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Risk Management -->
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <h3 class="text-lg font-semibold mb-4">Risk Management</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Maximum Daily Loss (₹)</label>
+                                        <input type="number" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" value="50000">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Position Size Limit (%)</label>
+                                        <input type="number" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" value="10">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Max Open Positions</label>
+                                        <input type="number" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" value="15">
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm">Auto Stop Loss</span>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" class="sr-only peer" checked>
+                                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Notification Settings -->
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <h3 class="text-lg font-semibold mb-4">Notifications</h3>
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm">Trade Notifications</span>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" class="sr-only peer" checked>
+                                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm">Error Alerts</span>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" class="sr-only peer" checked>
+                                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                        </label>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm">Daily Reports</span>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" class="sr-only peer">
+                                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                        </label>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Email Address</label>
+                                        <input type="email" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" placeholder="notifications@example.com">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Display Settings -->
+                            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                                <h3 class="text-lg font-semibold mb-4">Display Settings</h3>
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Theme</label>
+                                        <select class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none">
+                                            <option>Dark</option>
+                                            <option>Light</option>
+                                            <option>Auto</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Chart Style</label>
+                                        <select class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none">
+                                            <option>Candlestick</option>
+                                            <option>Line</option>
+                                            <option>Bar</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-400 mb-2">Refresh Rate (seconds)</label>
+                                        <input type="number" class="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg focus:border-blue-500 focus:outline-none" value="5">
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm">Show Animations</span>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" class="sr-only peer" checked>
+                                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Save Settings -->
+                        <div class="flex justify-end space-x-3">
+                            <button class="px-6 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-medium transition-colors" data-event="click:resetSettings">
+                                Reset to Defaults
+                            </button>
+                            <button class="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors" data-event="click:saveSettings">
+                                Save Settings
+                            </button>
+                        </div>
+                    </div>
+                    
+                </main>
+                <!-- @END_COMPONENT: MainContent -->
+                
+            </div>
+            
+        </div>
+        
+    </div>
+    
+    <!-- @STATE: currentPage:string = 'dashboard' -->
+    <!-- @STATE: isAuthenticated:boolean = true -->
+    <!-- @STATE: userProfile:object = {} -->
+    
+    <script>
+        // TODO: Implement React Router, state management, and API integration
+        (function() {
+            // Navigation functionality
+            const navItems = document.querySelectorAll('.nav-item');
+            const pageContents = document.querySelectorAll('.page-content');
+            const pageTitle = document.getElementById('page-title');
+            
+            function showPage(pageName) {
+                // Hide all pages
+                pageContents.forEach(content => {
+                    content.classList.add('hidden');
+                });
+                
+                // Show selected page
+                const targetPage = document.getElementById(pageName + '-page');
+                if (targetPage) {
+                    targetPage.classList.remove('hidden');
+                }
+                
+                // Update page title
+                const titles = {
+                    'dashboard': 'Dashboard',
+                    'strategies': 'Trading Strategies',
+                    'orders': 'Order Management',
+                    'positions': 'Active Positions',
+                    'analytics': 'Performance Analytics',
+                    'logs': 'System Logs',
+                    'settings': 'Settings'
+                };
+                pageTitle.textContent = titles[pageName] || 'Dashboard';
+                
+                // Update active nav item
+                navItems.forEach(item => {
+                    item.classList.remove('active', 'bg-gray-800', 'text-white');
+                    item.classList.add('text-gray-400');
+                });
+                
+                const activeItem = document.querySelector(`[data-page="${pageName}"]`);
+                if (activeItem) {
+                    activeItem.classList.add('active', 'bg-gray-800', 'text-white');
+                    activeItem.classList.remove('text-gray-400');
+                }
+            }
+            
+            // Add click listeners to nav items
+            navItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const pageName = item.getAttribute('data-page');
+                    showPage(pageName);
+                });
+            });
+            
+            // Initialize with dashboard page
+            showPage('dashboard');
+            
+            // Real-time data simulation
+            function updateLiveData() {
+                // Update timestamps in logs
+                const timestamps = document.querySelectorAll('[data-bind*="timestamp"]');
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('en-US', { hour12: false });
+                
+                // Add new log entry occasionally
+                if (Math.random() < 0.1) {
+                    const logContainer = document.querySelector('#logs-page .space-y-1');
+                    if (logContainer) {
+                        const newLog = document.createElement('div');
+                        newLog.className = 'flex';
+                        newLog.innerHTML = `
+                            <span class="text-gray-500 w-20">${timeString}</span>
+                            <span class="text-blue-500 w-16">[INFO]</span>
+                            <span class="text-gray-300">Market data updated successfully</span>
+                        `;
+                        logContainer.appendChild(newLog);
+                        
+                        // Keep only last 50 logs
+                        const logs = logContainer.querySelectorAll('.flex');
+                        if (logs.length > 50) {
+                            logContainer.removeChild(logs[0]);
+                        }
+                    }
+                }
+            }
+            
+            // Update live data every 5 seconds
+            setInterval(updateLiveData, 5000);
+            
+            // Theme toggle functionality
+            const themeToggle = document.querySelector('[data-event="click:toggleTheme"]');
+            if (themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    // TODO: Implement theme switching logic
+                    console.log('Theme toggle clicked');
+                });
+            }
+            
+        })();
+    </script>
+    
+    <style>
+        .nav-item.active {
+            @apply bg-gray-800 text-white;
+        }
+        
+        .nav-item:not(.active) {
+            @apply text-gray-400;
+        }
+        
+        /* Custom scrollbar for dark theme */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #333333;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555555;
+        }
+        
+        /* Smooth transitions */
+        * {
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        
+        /* Glass morphism effects */
+        .glass {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Subtle animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+    
+</body>
+</html>
