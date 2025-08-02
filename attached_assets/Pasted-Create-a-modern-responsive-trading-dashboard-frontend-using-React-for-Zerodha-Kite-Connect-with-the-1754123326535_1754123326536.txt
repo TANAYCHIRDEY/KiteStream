@@ -1,0 +1,56 @@
+Create a modern, responsive trading dashboard frontend using React for Zerodha Kite Connect with the following specifications:
+
+**Core Features:**
+- Header with status indicators and user profile
+- Left sidebar with navigation menu
+- Main content area with TradingView chart widget and bot controls
+- Bottom panel for logs and system output
+- Dark theme with true black background (#000000) that looks very good looking
+- Use Material UI or TailwindCSS for styling (prefer TailwindCSS with shadcn/ui)
+
+**Design Requirements:**
+- Website background should be black and very good looking
+- All buttons in the left panels should be fixed and properly functional
+- Implement real TradingView charts (not placeholders)
+- Dark black background throughout
+- Implement theme toggle functionality
+- Professional and modern UI with gradients and effects
+
+**Technical Requirements:**
+- Website should be properly organized with clean code structure
+- Implement Google login authentication
+- Left panel should be properly synchronized with the website routing
+- Implement all pages mentioned in the left panel with full functionality
+
+**Pages to Implement:**
+1. Dashboard - Main overview with stats, charts, and bot controls
+2. Strategies - Trading strategy management and configuration
+3. Orders - Order history, filtering, and management
+4. Positions - Active positions with P&L tracking
+5. Analytics - Performance analytics and charts
+6. Logs - System logs and terminal output
+7. Settings - User preferences, API configuration, and risk management
+
+**Navigation & Structure:**
+- Use Next.js App Router for proper routing
+- Sidebar should highlight active page based on current route
+- Implement proper authentication flow with protected routes
+- Create shared layout components for consistency
+- Each page should have unique functionality while maintaining design consistency
+
+**Authentication:**
+- Google OAuth integration for user login
+- User profile management with avatar and dropdown
+- Session persistence and proper logout functionality
+- Protected routes that redirect to login when not authenticated
+
+**Additional Features:**
+- Real-time data simulation for trading metrics
+- Bot control panel with start/stop functionality
+- TradingView widget integration with multiple symbols and timeframes
+- Log terminal with real-time updates and export functionality
+- Theme toggle between light and dark modes
+- Responsive design for all screen sizes
+- Professional trading interface with proper data visualization
+
+The final result should be a complete, professional trading dashboard that looks modern, functions smoothly, and provides all the features a trader would need for algorithmic trading with Zerodha Kite Connect.
